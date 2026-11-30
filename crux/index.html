@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Crux Analytics Visibility Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500;600&family=Karla:wght@400;500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+  :root {
+    --bg: #ffffff; --color-fg: #111114; --color-fg-muted: #5c5c66; --color-panel: #f7f7f5; --color-border-line: #e3e3df;
+    --color-bad: #c2412d; --color-warn: #b7791f; --color-ok: #2f855a;
+    --cds-chart-grid: #e4e4e0; --cds-chart-reference: #9a9aa3; --cds-text-secondary: #5c5c66;
+    --cds-surface-popover: #ffffff; --cds-border: #dcdcd8; --cds-shadow-popover: 0 8px 24px rgba(0,0,0,.12);
+    --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px; --cds-gap-xl: 40px;
+    --cds-pad-md: 16px; --cds-pad-lg: 24px; --cds-radius: 6px;
+    --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600;
+    --font-anthropic-serif: Cormorant, Georgia, serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--color-fg); font: 15px/1.55 Karla, system-ui, sans-serif; overflow-x: clip; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px max(5vw,16px); border-bottom: 1px solid var(--color-border-line); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: Cormorant, serif; font-size: 22px; font-weight: 600; color: inherit; text-decoration: none; }
+  .brand svg { width: 26px; height: 26px; }
+  .conf { font-size: 13px; color: var(--color-fg-muted); }
+  main { padding: clamp(28px,4vw,56px) max(5vw,16px); display: flex; justify-content: center; }
+  footer { border-top: 1px solid var(--color-border-line); padding: 22px max(5vw,16px); font-size: 13px; color: var(--color-fg-muted); }
+  .cv h2 { font-family: var(--font-anthropic-serif); font-weight: 500; font-size: 28px; }
+  .cv h1 { font-weight: 500 !important; }
+
+  .cv { display: flex; flex-direction: column; gap: var(--cds-gap-xl); max-width: 1080px; width: 100%; }
+  .cv h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(28px, 5vw, 44px); line-height: 1.1; margin: 0; text-wrap: balance; }
+  .cv h2 { margin: 0; text-wrap: balance; }
+  .cv h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .cv p { margin: 0; line-height: 1.55; }
+  .cv-eyebrow { font-size: var(--cds-font-size-caption); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-fg-muted); }
+  .cv-head { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .cv-lede { font-size: 17px; max-width: 68ch; }
+  .cv-lede b { font-variant-numeric: tabular-nums; }
+  .cv-section { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .cv-sub { color: var(--color-fg-muted); max-width: 68ch; }
+  .cv-panel { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .cv-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); align-items: start; }
+  .cv-line { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .cv-line ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+  .cv-src { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .cv-tbd { display: inline-block; align-self: flex-start; font-size: var(--cds-font-size-caption); padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--color-fg-muted); color: var(--color-fg-muted); }
+  .cv-radar { position: relative; min-height: 320px; }
+  .cv-scale { display: flex; flex-direction: column; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cv-scale div { display: flex; gap: 8px; align-items: baseline; }
+  .cv-scale b { color: var(--color-fg); min-width: 1.2em; font-variant-numeric: tabular-nums; }
+  .cv-cards { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .cv-card { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .cv-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); }
+  .cv-card-title { display: flex; flex-direction: column; gap: 2px; }
+  .cv-score { display: flex; align-items: center; gap: 10px; }
+  .cv-num { font-family: var(--font-anthropic-serif); font-weight: 500; font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .cv-of { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .cv-pips { display: inline-flex; gap: 4px; min-width: 92px; min-height: 10px; }
+  .cv-pip { width: 14px; height: 10px; border-radius: 2px; background: var(--cds-chart-grid); }
+  .cv-pip.on.lvl-low { background: var(--color-bad); }
+  .cv-pip.on.lvl-mid { background: var(--color-warn); }
+  .cv-pip.on.lvl-high { background: var(--color-ok); }
+  .cv-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-lg); }
+  .cv-cols > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .cv-label { font-size: var(--cds-font-size-caption); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-fg-muted); }
+  .cv-move { border-left: 2px solid var(--color-fg); padding-left: var(--cds-pad-md); }
+  .cv-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .cv-timeline li { display: grid; grid-template-columns: 7.5em 1fr; gap: var(--cds-gap-md); padding: 10px 0; border-top: 1px solid var(--color-border-line); }
+  .cv-timeline time { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); padding-top: 2px; }
+  .cv-timeline .cv-out { font-weight: var(--cds-font-weight-medium); }
+  .cv-timeline a { color: inherit; }
+  .cv-kind { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: 6px; }
+  .cv-gapnote { border: 1px dashed var(--color-bad); border-radius: var(--cds-radius); padding: var(--cds-pad-md); margin-top: var(--cds-gap-md) !important; }
+  .cv-gapnote b { color: var(--color-bad); }
+  .cv-bars { position: relative; min-height: 200px; }
+  .cv-tablewrap { overflow-x: auto; }
+  .cv-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+  .cv-table th { text-align: left; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .cv-table td { padding: 10px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; line-height: 1.45; }
+  .cv-table td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cv-table tr.me td { font-weight: var(--cds-font-weight-medium); }
+  .cv-pill { display: inline-block; font-size: var(--cds-font-size-caption); padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .cv-pill.Gap { color: var(--color-bad); }
+  .cv-pill.Watch { color: var(--color-warn); }
+  .cv-pill.Strength { color: var(--color-ok); }
+  .cv-pill.ToTest { color: var(--color-fg-muted); border-style: dashed; }
+  .cv-qs { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; line-height: 1.5; max-width: 72ch; }
+  .cv-qs span { color: var(--color-fg-muted); }
+  .cv-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); max-width: 240px; z-index: 5; }
+  .cv-tip .t { color: var(--cds-text-secondary); }
+  .cv svg text.ax { fill: var(--cds-text-secondary); font-size: 12px; }
+  .cv-details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .cv-details div { display: flex; flex-direction: column; gap: 8px; margin-top: var(--cds-gap-sm); color: var(--color-fg-muted); max-width: 72ch; line-height: 1.5; }
+  .cv-nav { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); }
+  .cv-nav a { font-size: var(--cds-font-size-caption); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--color-border-line); color: var(--color-fg); text-decoration: none; }
+  .cv-nav a:hover, .cv-nav a:focus-visible { border-color: var(--color-fg); }
+  .cv-part { display: flex; flex-direction: column; gap: var(--cds-gap-xl); padding-top: var(--cds-gap-lg); border-top: 2px solid var(--color-fg); }
+  .cv-part-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .cv-part-head h2 { font-size: clamp(26px, 4vw, 36px); }
+  .cv-creds { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--cds-gap-md); }
+  .cv-cred { display: flex; flex-direction: column; gap: 6px; }
+  .cv-cred strong { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .cv-cred p { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
+  .cv-phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+  .cv-phase { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .cv-phase ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+  .cv-when { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cv-yes { font-weight: var(--cds-font-weight-medium); }
+  .gate { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50; }
+  .gate form { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+  .gate h1 { font-family: Cormorant, serif; font-weight: 500; font-size: 36px; line-height: 1.1; margin: 0; }
+  .gate p { margin: 0; color: var(--color-fg-muted); }
+  .gate input { font: 16px Karla, sans-serif; padding: 12px 14px; min-height: 48px; border: 1px solid var(--color-border-line); border-radius: 4px; background: #fff; color: var(--color-fg); }
+  .gate button { min-height: 48px; border: 0; border-radius: 999px; background: var(--color-fg); color: #fff; font: 600 16px Karla, sans-serif; cursor: pointer; }
+  .gate input:focus-visible, .gate button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
+  .gate .err { color: var(--color-bad); font-size: 14px; min-height: 20px; }
+  body.locked { overflow: hidden; }
+  body.locked > header, body.locked > main, body.locked > footer { visibility: hidden; }
+  .gate { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50; }
+  .gate form { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+  .gate h1 { font-family: Cormorant, serif; font-weight: 500; font-size: 36px; line-height: 1.1; margin: 0; }
+  .gate p { margin: 0; color: var(--color-fg-muted); }
+  .gate input { font: 16px Karla, sans-serif; padding: 12px 14px; min-height: 48px; border: 1px solid var(--color-border-line); border-radius: 4px; background: #fff; color: var(--color-fg); }
+  .gate button { min-height: 48px; border: 0; border-radius: 999px; background: var(--color-fg); color: #fff; font: 600 16px Karla, sans-serif; cursor: pointer; }
+  .gate input:focus-visible, .gate button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
+  .gate .err { color: var(--color-bad); font-size: 14px; min-height: 20px; }
+  body.locked { overflow: hidden; }
+  body.locked > header, body.locked > main, body.locked > footer { visibility: hidden; }
+  @media print { .cv-section, .cv-panel { break-inside: avoid; } }
+</style>
+</head>
+<body class="locked">
+<div class="gate" id="gate">
+  <form id="gateForm" novalidate>
+    <div class="brand" style="pointer-events:none">Armada</div>
+    <h1>Crux Analytics Visibility Assessment</h1>
+    <p>Prepared for the Crux Analytics team. Enter your email to view.</p>
+    <label for="gateEmail" class="conf">Work email</label>
+    <input id="gateEmail" type="email" autocomplete="email" required>
+    <div class="err" id="gateErr" role="alert"></div>
+    <button type="submit">View the assessment</button>
+  </form>
+</div>
+<header class="top">
+  <span class="brand">Armada</span>
+  <span class="conf">Prepared for Crux Analytics · Confidential</span>
+</header>
+<main>
+<div class="cv">
+  <header class="cv-head" id="cv-head">
+    <div class="cv-eyebrow">Brand visibility assessment · Prepared by Ilona Limonta-Volkova · <span data-draw="asof">…</span></div>
+    <h1>Crux Analytics Visibility Assessment</h1>
+    <nav class="cv-nav" aria-label="Sections"><a href="#cv-categories">The assessment</a><a href="#cv-peers">Peers</a><a href="#cv-start">Where we'd start</a></nav>
+    <p class="cv-lede">Crux Analytics scores <b data-draw="overall">…</b> out of 5 on brand visibility. The seed round gave it real momentum: bank-backed investors, wide trade pickup and a founder with a story bankers remember. Forbes has quoted Jacob twice this year. What is missing is the proof a bank buyer looks for. Since January 2026, <b data-draw="peercount">…</b> AI-for-banks peers announced rounds totaling <b data-draw="peercap">…</b>, and the site still shows no customers.</p>
+  </header>
+
+  <section class="cv-section" id="cv-oneliner">
+    <div class="cv-split">
+      <div class="cv-panel cv-line">
+        <span class="cv-tbd">To confirm with Jacob</span>
+        <h2>The line Crux wants to own</h2>
+        <p>Six descriptions are in circulation today:</p>
+        <ul>
+          <li>“Sales execution platform” <span class="cv-src">cruxanalytics.com</span></li>
+          <li>“Relationship intelligence platform” <span class="cv-src">Finovate, Fintech Times</span></li>
+          <li>“Agentic business development workflows” <span class="cv-src">tech.eu</span></li>
+          <li>“Analytics platform” <span class="cv-src">Crunchbase, Finov8r release</span></li>
+        </ul>
+        <p class="cv-sub">The sharpest idea is already on the homepage: scale your book of business, not your headcount. That speaks to a bank CEO's budget, not just a banker's workflow.</p>
+      </div>
+      <div class="cv-panel cv-line" id="cv-overview">
+        <h2>Scores by category</h2>
+        <div class="cv-radar" data-draw="radar">…</div>
+        <div class="cv-scale">
+          <div><b>1</b> Absent or invisible</div>
+          <div><b>3</b> Present, but inconsistent or sporadic</div>
+          <div><b>5</b> Category owner: the default name in coverage and AI answers</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cv-section" id="cv-categories">
+    <h2>The five categories</h2>
+    <div class="cv-cards">
+      <article class="cv-panel cv-card" id="cat-narrative">
+        <div class="cv-card-top">
+          <div class="cv-card-title"><span class="cv-eyebrow">Category 1</span><h3>Category and one-liner ownership</h3></div>
+          <div class="cv-score"><span class="cv-num" data-draw="score" data-key="narrative">…</span><span class="cv-of">/ 5</span><span class="cv-pips" data-draw="pips" data-key="narrative" aria-hidden="true"></span></div>
+        </div>
+        <div class="cv-cols">
+          <div><span class="cv-label">What we found</span><p>Crux describes itself at least six ways: a sales execution platform (its site), a relationship intelligence platform (Finovate, Fintech Times), agentic business development workflows (tech.eu), an AI sales platform, an analytics platform (Crunchbase) and a small business intelligence platform (Bankwell release).</p></div>
+          <div><span class="cv-label">Why it matters</span><p>Bankers, investors and AI engines each pick up a different phrase, so no single category belongs to Crux. Sympera and Onsetto are telling one story each, with more money behind it.</p></div>
+          <div class="cv-move"><span class="cv-label">Recommendation</span><p>Lock one line and use it everywhere. The site's headline, scale your book of business, not your headcount, is the strongest asset in the whole footprint.</p></div>
+        </div>
+      </article>
+      <article class="cv-panel cv-card" id="cat-aeo">
+        <div class="cv-card-top">
+          <div class="cv-card-title"><span class="cv-eyebrow">Category 2</span><h3>AI answer-engine presence (GEO / AEO)</h3></div>
+          <div class="cv-score"><span class="cv-num" data-draw="score" data-key="aeo">…</span><span class="cv-of">/ 5</span><span class="cv-pips" data-draw="pips" data-key="aeo" aria-hidden="true"></span></div>
+        </div>
+        <div class="cv-cols">
+          <div><span class="cv-label">What we found</span><p>“Crux” alone returns other companies, including a climate tax-credit marketplace that has raised $77M. The seed round is reported as $2.2M, €1.9M and $2.1M, and Crunchbase still describes an older product.</p></div>
+          <div><span class="cv-label">Why it matters</span><p>AI engines answer from directories and coverage. Conflicting numbers and an out-of-date profile mean the answer about Crux will be wrong or missing when a bank's innovation team asks.</p></div>
+          <div class="cv-move"><span class="cv-label">Recommendation</span><p>Fix Crunchbase and the other profiles, standardize on “Crux Analytics” and the dollar figures, then run a 20-question baseline across four engines.</p></div>
+        </div>
+      </article>
+      <article class="cv-panel cv-card" id="cat-earned">
+        <div class="cv-card-top">
+          <div class="cv-card-title"><span class="cv-eyebrow">Category 3</span><h3>Earned media momentum and share of voice</h3></div>
+          <div class="cv-score"><span class="cv-num" data-draw="score" data-key="earned">…</span><span class="cv-of">/ 5</span><span class="cv-pips" data-draw="pips" data-key="earned" aria-hidden="true"></span></div>
+        </div>
+        <div class="cv-cols">
+          <div><span class="cv-label">What we found</span><p>The seed round got wide pickup across fintech trade sites. Forbes has quoted Jacob twice: on Crux's research into how small businesses weathered tariffs (also in Forbes Daily), and in a feature on founders who build with family. We found no American Banker or Tearsheet coverage.</p></div>
+          <div><span class="cv-label">Why it matters</span><p>Forbes reaches investors and business owners. The people who sign contracts at banks and credit unions read American Banker, Tearsheet and CU Times, where Sympera's customer wins are already landing.</p></div>
+          <div class="cv-move"><span class="cv-label">Recommendation</span><p>Take the tariff research that worked in Forbes into the bank trades: a data-led pitch on what small business owners need from their bank right now, aimed at American Banker, Tearsheet and CU Times.</p></div>
+        </div>
+      </article>
+      <article class="cv-panel cv-card" id="cat-founder">
+        <div class="cv-card-top">
+          <div class="cv-card-title"><span class="cv-eyebrow">Category 4</span><h3>Founder voice and thought leadership</h3></div>
+          <div class="cv-score"><span class="cv-num" data-draw="score" data-key="founder">…</span><span class="cv-of">/ 5</span><span class="cv-pips" data-draw="pips" data-key="founder" aria-hidden="true"></span></div>
+        </div>
+        <div class="cv-cols">
+          <div><span class="cv-label">What we found</span><p>Jacob posts on LinkedIn about every two weeks to about 1,800 followers, and his seed announcement drew 111 reactions and 31 comments. He spoke on a credit union panel at Circuit's owner meeting and is a repeat face at small business banking conferences. His story lands: the bank's twice-a-year check-in call that felt like a chore. No bylines under his own name surfaced.</p></div>
+          <div><span class="cv-label">Why it matters</span><p>The voice is there; the reach is small. A banker who has never heard of Crux should meet Jacob in a trade publication or on a podcast before they meet a sales email.</p></div>
+          <div class="cv-move"><span class="cv-label">Recommendation</span><p>Turn his LinkedIn themes into a byline every month in bank and credit union trades, and pitch four to six podcasts such as Banking Transformed and Next Best Action.</p></div>
+        </div>
+      </article>
+      <article class="cv-panel cv-card" id="cat-proof">
+        <div class="cv-card-top">
+          <div class="cv-card-title"><span class="cv-eyebrow">Category 5</span><h3>Proof, data and third-party validation</h3></div>
+          <div class="cv-score"><span class="cv-num" data-draw="score" data-key="proof">…</span><span class="cv-of">/ 5</span><span class="cv-pips" data-draw="pips" data-key="proof" aria-hidden="true"></span></div>
+        </div>
+        <div class="cv-cols">
+          <div><span class="cv-label">What we found</span><p>The site shows no customer logos, testimonials, case studies, team or investors, even though Bankwell and Associated Credit Union of Texas are public partners. Crux does have its own research on small businesses and tariffs, which Forbes covered.</p></div>
+          <div><span class="cv-label">Why it matters</span><p>Banks buy on peer proof. A bank reviewing vendors wants to see another bank like it already using Crux.</p></div>
+          <div class="cv-move"><span class="cv-label">Recommendation</span><p>Put Bankwell, ACU of Texas and the bank-backed investors on the homepage this month, give the tariff research its own page, and publish one case study with a number in it.</p></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cv-section" id="cv-coverage">
+    <h2>Crux's public signals: research, partnerships and one funding moment</h2>
+    <p class="cv-sub">What our scan found, newest first.</p>
+    <div class="cv-panel">
+      <ol class="cv-timeline" data-draw="covlist"></ol>
+      <p class="cv-gapnote"><b>No bank-trade coverage yet.</b> The coverage reaches investors and business owners, not the bankers who buy.</p>
+    </div>
+  </section>
+
+  <section class="cv-section" id="cv-peers">
+    <h2>AI-for-banks companies raised far bigger rounds</h2>
+    <p class="cv-sub">Latest disclosed rounds for companies selling AI to banks and credit unions, placed by date and sized by amount. Sympera and Onsetto compete most directly for the business banker; the others sell adjacent workflows into the same buyers.</p>
+    <div class="cv-panel"><div class="cv-bars" data-draw="dots">…</div></div>
+    <div class="cv-tablewrap">
+      <table class="cv-table">
+        <thead><tr><th>Company</th><th>Focus</th><th>Latest round</th><th>Round ($M)</th><th>Date</th><th>Total raised ($M)</th><th>Lead investor</th></tr></thead>
+        <tbody data-draw="peertable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cv-section" id="cv-aeo">
+    <h2>What search and AI engines find today</h2>
+    <div class="cv-tablewrap">
+      <table class="cv-table">
+        <thead><tr><th>Check</th><th>Finding</th><th>Status</th></tr></thead>
+        <tbody data-draw="aeotable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="cv-part" id="cv-start">
+    <div class="cv-part-head">
+      <span class="cv-eyebrow">Part two</span>
+      <h2>Where we'd start</h2>
+      <p class="cv-sub">Three moves, in order of how fast they pay off.</p>
+    </div>
+    <div class="cv-phases">
+      <div class="cv-panel cv-phase">
+        <span class="cv-when">First 30 days</span>
+        <h3>Show the proof you already have</h3>
+        <ul>
+          <li>Bankwell, ACU of Texas and the bank-backed investors on the homepage</li>
+          <li>Give the tariff research its own page, with the Forbes coverage beside it</li>
+          <li>One locked one-liner; Crunchbase and directory profiles corrected</li>
+        </ul>
+      </div>
+      <div class="cv-panel cv-phase">
+        <span class="cv-when">Days 30 to 60</span>
+        <h3>Put Jacob in front of bankers</h3>
+        <ul>
+          <li>Two point-of-view themes and a first byline in a bank or credit union trade</li>
+          <li>Podcast and panel pitches where community bankers listen</li>
+          <li>Use the investor network: Castle Creek's 34 banks and the credit union funds</li>
+        </ul>
+      </div>
+      <div class="cv-panel cv-phase">
+        <span class="cv-when">Days 60 to 90</span>
+        <h3>Own a number</h3>
+        <ul>
+          <li>One case study with a hard result, such as hours saved or accounts opened</li>
+          <li>A short data story on why community banks lose small business clients</li>
+          <li>Re-run the AI questions to show what changed</li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="cv-section" id="cv-why">
+      <h2>Why Ilona</h2>
+      <div class="cv-creds">
+        <div class="cv-panel cv-cred"><strong>Fintech writer for Entrepreneur and Fintech Futures</strong><p>Knows how fintech trade editors pick stories and which angles get picked up.</p></div>
+        <div class="cv-panel cv-cred"><strong>Host of Money Memories on NPR</strong><p>Finds the human story behind a product, and coaches founders to tell it on air.</p></div>
+        <div class="cv-panel cv-cred"><strong>Investor's eye</strong><p>Shapes the story investors want to hear, so the visibility work also sets up the Series A.</p></div>
+      </div>
+    </section>
+
+    <section class="cv-section" id="cv-kickoff">
+      <h2>Questions for our call</h2>
+      <ol class="cv-qs">
+        <li>Which line do you want to own? <span>Sales execution, relationship intelligence, or something new?</span></li>
+        <li>Which banks or credit unions would go on the record? <span>And can we name Bankwell and ACU of Texas on the site?</span></li>
+        <li>What result can you prove today? <span>Hours saved, prospects worked, accounts opened.</span></li>
+        <li>Who do you lose deals to? <span>Sympera, Onsetto, the core provider's CRM, or doing nothing?</span></li>
+        <li>When is the next raise? <span>The plan times the proof and the data story to land before it.</span></li>
+        <li>How much will Castle Creek and the credit union funds help with introductions and co-marketing?</li>
+      </ol>
+    </section>
+  </div>
+
+  <details class="cv-details" id="cv-method">
+    <summary>How we scored this</summary>
+    <div>
+      <p>Scores are a preliminary read of public signals: the Crux site, press coverage, directory profiles, podcast and event listings, and coverage of peers surfaced by web search. They are a starting point for discussion, not a measurement.</p>
+      <p>Peer figures come from press coverage. Rounds marked “Not stated” were reported without a series name. The peer list mixes direct competitors with companies selling adjacent AI tools to the same bank buyers.</p>
+    </div>
+  </details>
+</div>
+</main>
+<footer>Armada · armada-ventures.com · Prepared for Crux Analytics. Please do not share outside your team.</footer>
+<script>
+{
+  const DATA = {"scorecard": [{"key": "narrative", "category": "Category and one-liner ownership", "short": "One-liner", "score": 2, "max": 5}, {"key": "aeo", "category": "AI answer-engine presence (GEO / AEO)", "short": "AI answers", "score": 2, "max": 5}, {"key": "earned", "category": "Earned media momentum and share of voice", "short": "Earned media", "score": 3, "max": 5}, {"key": "founder", "category": "Founder voice and thought leadership", "short": "Founder voice", "score": 3, "max": 5}, {"key": "proof", "category": "Proof, data and third-party validation", "short": "Proof", "score": 2, "max": 5}], "peers": [{"company": "Sympera AI", "focus": "Agentic AI for business relationship banking", "latest_round": "Seed", "round_m": 10, "round_date": "Mar 2025", "round_iso": "2025-03-25", "total_m": 10, "lead": "Nyca Partners, Viola Ventures"}, {"company": "Uptiq", "focus": "AI agents for bank lending and wealth workflows", "latest_round": "Series B", "round_m": 25, "round_date": "Feb 2026", "round_iso": "2026-02-12", "total_m": null, "lead": "Not disclosed in coverage"}, {"company": "EnFi", "focus": "AI credit analyst agents for community and regional banks", "latest_round": "Not stated", "round_m": 15, "round_date": "Feb 2026", "round_iso": "2026-02-04", "total_m": null, "lead": "Fintop"}, {"company": "Onsetto", "focus": "AI-guided workflows to win and activate business accounts", "latest_round": "Seed II", "round_m": 9, "round_date": "Apr 2026", "round_iso": "2026-04-28", "total_m": null, "lead": "Canapi Ventures"}, {"company": "Saris", "focus": "AI agents for bank and credit union back-office work", "latest_round": "Series A", "round_m": 28.8, "round_date": "May 2026", "round_iso": "2026-05-28", "total_m": null, "lead": "Not disclosed in coverage"}, {"company": "Lama AI", "focus": "AI-native small business loan origination", "latest_round": "Not stated", "round_m": 10, "round_date": "Jun 2026", "round_iso": "2026-06-23", "total_m": null, "lead": "Not disclosed in coverage"}, {"company": "Crux Analytics", "focus": "Sales execution for banks serving small businesses", "latest_round": "Seed", "round_m": 2.2, "round_date": "Sep 2026", "round_iso": "2026-09-24", "total_m": 3.2, "lead": "Castle Creek Launchpad"}], "aeo": [{"check": "Funding coverage", "finding": "The seed round was picked up widely: Finovate, FF News, tech.eu, citybiz, Pulse 2.0, The SaaS News and more.", "status": "Strength"}, {"check": "Trust and security page", "finding": "SOC 2 Type II, data siloed by institution, policies aligned to FFIEC and NCUA. Exactly what bank procurement looks for.", "status": "Strength"}, {"check": "Investor signal", "finding": "Lead investor backed by 34 community banks, plus three credit union funds. A built-in story about the buyers themselves.", "status": "Strength"}, {"check": "Own research", "finding": "Crux's tariff research on small business owners was covered by Forbes and Forbes Daily. Original data is what engines and reporters cite.", "status": "Strength"}, {"check": "Name collision", "finding": "Search for “Crux” returns a climate tax-credit marketplace ($77M raised), Crux Intelligence, a data company and an AI coach. Without “Analytics” the company disappears.", "status": "Gap"}, {"check": "Funding figures", "finding": "Coverage reports $2.2M, €1.9M and $2.1M for the same round, and $3.2M or €2.8M in total. Engines will repeat whichever they find.", "status": "Watch"}, {"check": "Directory profiles", "finding": "Crunchbase still describes an analytics platform for middle-market loan sourcing, not today's product.", "status": "Gap"}, {"check": "Customer proof online", "finding": "Bankwell and Associated Credit Union of Texas are public partners, but neither appears on the Crux site.", "status": "Gap"}, {"check": "Prompt test", "finding": "Not run here. Baseline across ChatGPT, Perplexity, Gemini and Claude in week one.", "status": "To test"}], "signals": [{"date": "2026-09-24", "when": "Sep 24, 2026", "outlet": "Seed round coverage (Finovate, FF News, tech.eu, citybiz)", "kind": "Funding", "note": "$2.2M seed led by Castle Creek Launchpad, with Chartway Ventures, One Washington Financial and Curql.", "url": "https://finovate.com/crux-analytics-secures-2-2-million-in-seed-funding/"}, {"date": "2025-07-03", "when": "Jul 3, 2025", "outlet": "The Fintech Times", "kind": "Founder feature", "note": "Behind the Idea interview with Jacob on his small business roots and the pandemic moment behind Crux.", "url": "https://thefintechtimes.com/behind-the-idea-crux"}, {"date": "2025-05-15", "when": "May 2025", "outlet": "Bankwell partnership", "kind": "Customer", "note": "Connecticut commercial bank integrates Crux into its business banking. Covered by Finovate and FF News.", "url": "https://finovate.com/category/crux-analytics/"}, {"date": "2025-05-01", "when": "Spring 2025", "outlet": "FinovateSpring 2025", "kind": "Demo stage", "note": "Launched the new release of the platform on stage.", "url": "https://finovate.com/videos/finovatespring-2025-crux-analytics/"}, {"date": "2024-11-12", "when": "Nov 12, 2024", "outlet": "Business Wire", "kind": "Partnership", "note": "Finov8r partnership for community bank small business relationships.", "url": "https://www.businesswire.com/news/home/20241112258173/en/Finov8r-and-Crux-Enable-Community-Banks-to-Strengthen-SMB-Relationships-and-Fuel-Growth"}, {"date": "2026-09-24", "when": "Sep 2026", "outlet": "LinkedIn", "kind": "Founder post", "note": "Seed announcement drew 111 reactions and 31 comments. Sam Bennett joined to lead sales.", "url": "https://www.linkedin.com/in/jacob-bennett-9b765b54/"}, {"date": "2026-09-01", "when": "Sep 1, 2026", "outlet": "Forbes", "kind": "Founder feature", "note": "Jacob and Nathan featured in a piece on founders who build companies with family.", "url": ""}, {"date": "2026-08-03", "when": "Aug 2026", "outlet": "Circuit Summer Owner Meeting, Denver", "kind": "Panel", "note": "Jacob on a credit union business banking panel moderated by One Washington Financial.", "url": ""}, {"date": "2026-07-28", "when": "Jul 2026", "outlet": "Forbes and Forbes Daily", "kind": "Research coverage", "note": "Crux's research on how small business owners weathered the tariff cycle.", "url": ""}, {"date": "2024-06-01", "when": "Date not shown", "outlet": "Credit union podcast (Buzzsprout)", "kind": "Podcast", "note": "Jacob on how credit unions can serve small businesses.", "url": "https://www.buzzsprout.com/268738/14300334"}], "kpis": []};
+  const draws = {};
+  const dash = {
+    colors: ['#111114'],
+    data: (k) => ({ status: 'ok', data: DATA[k] }),
+    draw: (k, fn) => { draws[k] = fn; },
+  };
+  const asOf = new Date('2026-11-30T00:00:00Z');
+  DATA.overall = Math.round(d3.mean(DATA.scorecard, (r) => +r.score) * 10) / 10;
+  DATA.peer_rounds = DATA.peers.filter((p) => p.company !== 'Crux Analytics' && p.round_iso && p.round_iso.startsWith('2026')).length;
+  DATA.peer_capital = Math.round(d3.sum(DATA.peers.filter((p) => p.company !== 'Crux Analytics' && p.round_m != null && p.round_iso && p.round_iso.startsWith('2026')), (p) => +p.round_m));
+  const level = (s) => (s <= 2 ? 'lvl-low' : s === 3 ? 'lvl-mid' : 'lvl-high');
+  const mkTip = (host) => {
+    let tip = host.querySelector('.cv-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'cv-tip'; tip.hidden = true; host.appendChild(tip); }
+    return {
+      show(ev, title, body) {
+        tip.replaceChildren();
+        const a = document.createElement('div'); a.textContent = title; tip.appendChild(a);
+        const b = document.createElement('div'); b.className = 't'; b.textContent = body; tip.appendChild(b);
+        tip.hidden = false;
+        const r = host.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+        const w = tip.offsetWidth;
+        if (x + w > host.clientWidth) x = Math.max(0, ev.clientX - r.left - w - 12);
+        tip.style.left = x + 'px'; tip.style.top = y + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  };
+
+  dash.draw('asof', (el) => { el.textContent = d3.utcFormat('%b %-d, %Y')(asOf); });
+  dash.draw('overall', (el) => { el.textContent = DATA.overall.toFixed(1); });
+  dash.draw('peercount', (el) => { el.textContent = String(DATA.peer_rounds); });
+  dash.draw('peercap', (el) => { el.textContent = '$' + DATA.peer_capital + 'M'; });
+  dash.draw('score', (el) => { const row = DATA.scorecard.find((r) => r.key === el.dataset.key); el.textContent = row ? String(row.score) : '…'; });
+  dash.draw('pips', (el) => {
+    const row = DATA.scorecard.find((r) => r.key === el.dataset.key);
+    el.replaceChildren(); if (!row) return;
+    const lvl = level(+row.score);
+    for (let i = 1; i <= (+row.max || 5); i++) { const p = document.createElement('span'); p.className = 'cv-pip' + (i <= +row.score ? ' on ' + lvl : ''); el.appendChild(p); }
+  });
+
+  dash.draw('radar', (el) => {
+    el.replaceChildren();
+    const rows = DATA.scorecard;
+    const W = el.clientWidth || 360;
+    const r = Math.max(60, Math.min(150, (W / 2 - 120) / 0.95));
+    const H = 2 * r + 76, cx = W / 2, cy = r + 34, n = rows.length;
+    const ang = (i) => (Math.PI * 2 * i) / n;
+    const pt = (i, v) => [cx + Math.sin(ang(i)) * r * (v / 5), cy - Math.cos(ang(i)) * r * (v / 5)];
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Radar chart of five visibility scores out of 5: ' + rows.map((d) => `${d.short} ${d.score}`).join(', '));
+    for (let k = 1; k <= 5; k++) svg.append('polygon').attr('points', rows.map((_, i) => pt(i, k).join(',')).join(' ')).attr('fill', 'none').style('stroke', 'var(--cds-chart-grid)');
+    rows.forEach((_, i) => { const [x, y] = pt(i, 5); svg.append('line').attr('x1', cx).attr('y1', cy).attr('x2', x).attr('y2', y).style('stroke', 'var(--cds-chart-grid)'); });
+    const color = dash.colors[0];
+    const poly = svg.append('polygon').attr('points', rows.map((d, i) => pt(i, +d.score).join(',')).join(' ')).style('fill', color).style('fill-opacity', 0.18).style('stroke', color).style('stroke-width', 2);
+    const tip = mkTip(el);
+    rows.forEach((d, i) => {
+      const [x, y] = pt(i, +d.score);
+      svg.append('circle').attr('cx', x).attr('cy', y).attr('r', 5).style('fill', color)
+        .on('pointerenter pointermove', (ev) => tip.show(ev, d.category, `${d.score} of ${d.max}`)).on('pointerleave', () => tip.hide());
+      const [lx, ly] = pt(i, 5.9); const sx = Math.sin(ang(i));
+      const anchor = Math.abs(sx) < 0.2 ? 'middle' : sx > 0 ? 'start' : 'end';
+      const t = svg.append('text').attr('x', lx).attr('y', ly).attr('text-anchor', anchor).attr('dominant-baseline', 'middle').style('fill', 'var(--color-fg)').style('font-size', '13px');
+      t.append('tspan').text(d.short);
+      t.append('tspan').attr('dx', 6).style('fill', 'var(--cds-text-secondary)').text(d.score);
+    });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !el.dataset.played) {
+      el.dataset.played = '1';
+      poly.attr('transform', `translate(${cx},${cy}) scale(0.2) translate(${-cx},${-cy})`).transition().duration(700).ease(d3.easeCubicOut).attr('transform', null);
+    }
+  });
+
+  dash.draw('covlist', (el) => {
+    el.replaceChildren();
+    [...DATA.signals].sort((a, b) => d3.descending(a.date, b.date)).forEach((d) => {
+      const li = document.createElement('li');
+      const tm = document.createElement('time'); tm.textContent = d.when;
+      const body = document.createElement('div');
+      const out = document.createElement(/^https:\/\//.test(d.url || '') ? 'a' : 'span');
+      out.className = 'cv-out'; out.textContent = d.outlet;
+      if (out.tagName === 'A') { out.href = d.url; out.target = '_blank'; out.rel = 'noopener'; }
+      const kind = document.createElement('span'); kind.className = 'cv-kind'; kind.textContent = d.kind;
+      const note = document.createElement('div'); note.textContent = d.note;
+      body.append(out, kind, note); li.append(tm, body); el.appendChild(li);
+    });
+  });
+
+  dash.draw('dots', (el) => {
+    el.replaceChildren();
+    const rows = DATA.peers.filter((d) => d.round_m != null && d.round_iso).map((d) => ({ ...d, t: new Date(d.round_iso + 'T00:00:00Z') })).sort((a, b) => a.t - b.t);
+    const W = el.clientWidth || 360, rh = 34, top = 8, bottom = 28, H = top + rows.length * rh + bottom;
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Latest round by date: ' + rows.map((d) => `${d.company} $${d.round_m}M in ${d.round_date}`).join(', '));
+    const probe = svg.append('text').style('font-size', '13px'); let lw = 0;
+    rows.forEach((d) => { probe.text(d.company); lw = Math.max(lw, probe.node().getComputedTextLength()); }); probe.remove();
+    const narrow = W < 520, left = narrow ? 8 : Math.ceil(lw) + 16, right = 56;
+    const x = d3.scaleUtc().domain([new Date('2025-01-01T00:00:00Z'), new Date('2026-12-31T00:00:00Z')]).range([left, W - right]);
+    const rr = d3.scaleSqrt().domain([0, 50]).range([3, 13]);
+    const tip = mkTip(el);
+    ['2025-01-01', '2025-07-01', '2026-01-01', '2026-07-01'].map((s) => new Date(s + 'T00:00:00Z')).forEach((tk) => {
+      svg.append('line').attr('x1', x(tk)).attr('x2', x(tk)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('text').attr('class', 'ax').attr('x', x(tk)).attr('y', H - 8).attr('text-anchor', 'middle').text(d3.utcFormat('%b %Y')(tk));
+    });
+    svg.append('line').attr('x1', x(asOf)).attr('x2', x(asOf)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+    rows.forEach((d, i) => {
+      const y = top + i * rh + rh / 2, col = dash.colors[0];
+      if (narrow) {
+        svg.append('text').attr('x', x(d.t) > W / 2 ? x(d.t) - rr(d.round_m) - 6 : x(d.t) + rr(d.round_m) + 6).attr('y', y)
+          .attr('text-anchor', x(d.t) > W / 2 ? 'end' : 'start').attr('dominant-baseline', 'middle').style('font-size', '12px').style('fill', 'var(--color-fg)').text(`${d.company} $${d.round_m}M`);
+      } else {
+        svg.append('text').attr('x', left - 12).attr('y', y).attr('text-anchor', 'end').attr('dominant-baseline', 'middle').style('font-size', '13px').style('fill', 'var(--color-fg)').text(d.company);
+        svg.append('text').attr('x', x(d.t) + rr(d.round_m) + 6).attr('y', y).attr('dominant-baseline', 'middle').style('font-size', '12px').style('fill', 'var(--cds-text-secondary)').style('font-variant-numeric', 'tabular-nums').text(`$${d.round_m}M`);
+      }
+      svg.append('circle').attr('cx', x(d.t)).attr('cy', y).attr('r', rr(d.round_m)).style('fill', col).style('fill-opacity', 0.85)
+        .on('pointerenter pointermove', (ev) => tip.show(ev, d.company, `${d.latest_round}, ${d.round_date}: $${d.round_m}M · lead ${d.lead}`)).on('pointerleave', () => tip.hide());
+    });
+  });
+
+  const rowsTo = (el, list, mk) => { el.replaceChildren(); list.forEach((d) => el.appendChild(mk(d))); };
+  dash.draw('peertable', (el) => rowsTo(el, DATA.peers, (d) => {
+    const tr = document.createElement('tr'); if (d.company === 'Crux Analytics') tr.className = 'me';
+    [[d.company, ''], [d.focus, ''], [d.latest_round, ''], [d.round_m == null ? 'Not disclosed' : String(d.round_m), 'n'], [d.round_date || 'Not disclosed', 'n'], [d.total_m == null ? 'Not disclosed' : String(d.total_m), 'n'], [d.lead, '']]
+      .forEach(([v, cls]) => { const td = document.createElement('td'); td.textContent = v; if (cls) td.className = cls; tr.appendChild(td); });
+    return tr;
+  }));
+  dash.draw('aeotable', (el) => rowsTo(el, DATA.aeo, (d) => {
+    const tr = document.createElement('tr');
+    const c1 = document.createElement('td'); c1.textContent = d.check; c1.style.fontWeight = '500';
+    const c2 = document.createElement('td'); c2.textContent = d.finding;
+    const c3 = document.createElement('td'); const pill = document.createElement('span');
+    pill.className = 'cv-pill ' + (d.status === 'To test' ? 'ToTest' : (['Gap', 'Watch', 'Strength'].includes(d.status) ? d.status : ''));
+    pill.textContent = d.status; c3.appendChild(pill); tr.append(c1, c2, c3); return tr;
+  }));
+  dash.draw('kpitable_unused', (el) => rowsTo(el, DATA.kpis, (d) => {
+    const tr = document.createElement('tr');
+    [[d.category, 'cv-yes'], [d.measure, ''], [d.target, '']].forEach(([v, cls]) => { const td = document.createElement('td'); td.textContent = v; if (cls) td.className = cls; tr.appendChild(td); });
+    return tr;
+  }));
+
+  const run = () => document.querySelectorAll('[data-draw]').forEach((el) => { const f = draws[el.dataset.draw]; if (f) { try { f(el); } catch (e) { console.error(e); } } });
+  run();
+  let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => ['radar', 'dots'].forEach((k) => document.querySelectorAll(`[data-draw="${k}"]`).forEach((el) => draws[k](el))), 150); });
+  document.querySelectorAll('[data-draw="radar"],[data-draw="dots"]').forEach((el) => ro.observe(el));
+}
+</script>
+<script>
+{
+  // To log emails, set FORM_URL to a Google Form's formResponse URL and ENTRY to its email field id.
+  const FORM_URL = '', ENTRY = '';
+  const KEY = 'armada-crux-email';
+  const open = () => { document.body.classList.remove('locked'); document.getElementById('gate').remove(); window.dispatchEvent(new Event('resize')); };
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved) open();
+  else {
+    const f = document.getElementById('gateForm'), inp = document.getElementById('gateEmail'), err = document.getElementById('gateErr');
+    inp.focus();
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = inp.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = 'Please enter a valid email address.'; inp.focus(); return; }
+      try { localStorage.setItem(KEY, v); } catch (x) {}
+      if (FORM_URL && ENTRY) { const b = new FormData(); b.append(ENTRY, v); fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: b }).catch(() => {}); }
+      open();
+    });
+  }
+}
+</script>
+</body>
+</html>
