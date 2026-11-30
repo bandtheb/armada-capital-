@@ -10,15 +10,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
   :root {
-    --bg: #09090B; --color-fg: #ffffff; --color-fg-muted: #a9a9b2; --color-panel: #121216; --color-border-line: #26262c;
-    --color-bad: #f07a63; --color-warn: #e8b84a; --color-ok: #6fcf8f;
-    --cds-chart-grid: #2c2c33; --cds-chart-reference: #8a8a93; --cds-text-secondary: #a9a9b2;
-    --cds-surface-popover: #1b1b20; --cds-border: #33333a; --cds-shadow-popover: 0 8px 24px rgba(0,0,0,.45);
+    --bg: #ffffff; --color-fg: #111114; --color-fg-muted: #5c5c66; --color-panel: #f7f7f5; --color-border-line: #e3e3df;
+    --color-bad: #c2412d; --color-warn: #b7791f; --color-ok: #2f855a;
+    --cds-chart-grid: #e4e4e0; --cds-chart-reference: #9a9aa3; --cds-text-secondary: #5c5c66;
+    --cds-surface-popover: #ffffff; --cds-border: #dcdcd8; --cds-shadow-popover: 0 8px 24px rgba(0,0,0,.12);
     --cds-gap-sm: 8px; --cds-gap-md: 16px; --cds-gap-lg: 24px; --cds-gap-xl: 40px;
     --cds-pad-md: 16px; --cds-pad-lg: 24px; --cds-radius: 6px;
     --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600;
     --font-anthropic-serif: Cormorant, Georgia, serif;
-    color-scheme: dark;
+    color-scheme: light;
   }
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; background: var(--bg); color: var(--color-fg); font: 15px/1.55 Karla, system-ui, sans-serif; overflow-x: clip; }
@@ -110,10 +110,31 @@
   .cv-phase ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
   .cv-when { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .cv-yes { font-weight: var(--cds-font-weight-medium); }
+  .gate { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50; }
+  .gate form { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+  .gate h1 { font-family: Cormorant, serif; font-weight: 500; font-size: 36px; line-height: 1.1; margin: 0; }
+  .gate p { margin: 0; color: var(--color-fg-muted); }
+  .gate input { font: 16px Karla, sans-serif; padding: 12px 14px; min-height: 48px; border: 1px solid var(--color-border-line); border-radius: 4px; background: #fff; color: var(--color-fg); }
+  .gate button { min-height: 48px; border: 0; border-radius: 999px; background: var(--color-fg); color: #fff; font: 600 16px Karla, sans-serif; cursor: pointer; }
+  .gate input:focus-visible, .gate button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 3px; }
+  .gate .err { color: var(--color-bad); font-size: 14px; min-height: 20px; }
+  body.locked { overflow: hidden; }
+  body.locked > header, body.locked > main, body.locked > footer { visibility: hidden; }
   @media print { .cv-section, .cv-panel { break-inside: avoid; } }
 </style>
 </head>
-<body>
+<body class="locked">
+<div class="gate" id="gate">
+  <form id="gateForm" novalidate>
+    <div class="brand" style="pointer-events:none"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M16 4v20"/><path d="M16 5l9 15H16z" fill="currentColor"/><path d="M16 8l-7 12h7"/><path d="M5 24h22l-3 4H8z" fill="currentColor"/></svg>Armada</div>
+    <h1>Firedrill Visibility Assessment</h1>
+    <p>Prepared for the Firedrill team. Enter your email to view.</p>
+    <label for="gateEmail" class="conf">Work email</label>
+    <input id="gateEmail" type="email" autocomplete="email" required>
+    <div class="err" id="gateErr" role="alert"></div>
+    <button type="submit">View the assessment</button>
+  </form>
+</div>
 <header class="top">
   <a class="brand" href="/">
     <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M16 4v20"/><path d="M16 5l9 15H16z" fill="currentColor"/><path d="M16 8l-7 12h7"/><path d="M5 24h22l-3 4H8z" fill="currentColor"/></svg>
@@ -381,7 +402,7 @@
   const DATA = {"scorecard": [{"key": "narrative", "category": "Category and one-liner ownership", "short": "One-liner", "score": 3, "max": 5}, {"key": "aeo", "category": "AI answer-engine presence (GEO / AEO)", "short": "AI answers", "score": 3, "max": 5}, {"key": "earned", "category": "Earned media momentum and share of voice", "short": "Earned media", "score": 1, "max": 5}, {"key": "founder", "category": "Founder voice and thought leadership", "short": "Founder voice", "score": 2, "max": 5}, {"key": "proof", "category": "Proof, data and third-party validation", "short": "Proof", "score": 2, "max": 5}], "peers": [{"company": "Patronus AI", "focus": "Simulated worlds to stress-test agents", "latest_round": "Series B", "round_m": 50, "round_date": "Jun 2026", "round_iso": "2026-06-25", "total_m": null, "lead": "Greenfield Partners"}, {"company": "Coval", "focus": "Simulation and evals for voice and chat agents", "latest_round": "Series A", "round_m": 28, "round_date": "Jun 2026", "round_iso": "2026-06-24", "total_m": 31, "lead": "Norwest"}, {"company": "Arga Labs", "focus": "Digital-twin sandboxes of SaaS apps", "latest_round": "Seed", "round_m": 10, "round_date": "Aug 2026", "round_iso": "2026-08-26", "total_m": 10, "lead": "General Catalyst"}, {"company": "Raindrop", "focus": "Agent monitoring, now simulations", "latest_round": "Series A", "round_m": null, "round_date": "Sep 2026", "round_iso": "2026-09-17", "total_m": 50, "lead": "CRV"}, {"company": "Plato", "focus": "Simulated workplaces for agents", "latest_round": "Series A", "round_m": 16, "round_date": "Nov 2026", "round_iso": "2026-11-02", "total_m": 19, "lead": "Nava Ventures"}, {"company": "Plurai", "focus": "Agent simulation and reliability", "latest_round": "Seed", "round_m": 13, "round_date": "Nov 2026", "round_iso": "2026-11-11", "total_m": 13, "lead": "Team8"}, {"company": "Galtea", "focus": "Testing for enterprise AI agents", "latest_round": "Seed", "round_m": 3.2, "round_date": "Mar 2026", "round_iso": "2026-03-25", "total_m": null, "lead": "42CAP"}, {"company": "Firedrill", "focus": "Simulation platform for AI agents", "latest_round": "Not disclosed", "round_m": null, "round_date": null, "round_iso": null, "total_m": null, "lead": "Not disclosed"}], "aeo": [{"check": "llms.txt", "finding": "Live at docs.firedrill.run/llms.txt, indexing 30 docs pages. Ahead of most peers.", "status": "Strength"}, {"check": "Developer surfaces", "finding": "GitHub org, PyPI and npm packages, a remote MCP server, Context7 listing. Coding agents can find and use it.", "status": "Strength"}, {"check": "Comparison pages", "finding": "Site links to platform comparisons. Keep them current as peers raise.", "status": "Strength"}, {"check": "Press coverage", "finding": "No articles about Firedrill surfaced in our scan. Peer funding stories in TNW, TechCrunch and SiliconANGLE do not mention it.", "status": "Gap"}, {"check": "Funding and company profiles", "finding": "No funding, investors or team on the site or in the profiles our search surfaced.", "status": "Gap"}, {"check": "Customer proof", "finding": "No logos, testimonials or case studies on the site. One team (KinCheck) is mentioned on LinkedIn.", "status": "Gap"}, {"check": "Rebrand residue", "finding": "Reload still appears on reload.work and on Newton's personal site, which splits the name signal.", "status": "Watch"}, {"check": "Category language", "finding": "“Simulation platform for AI agents” is the same phrase Plurai, Patronus and Coval use.", "status": "Watch"}, {"check": "Prompt test", "finding": "Not run here. Baseline across ChatGPT, Perplexity, Gemini and Claude in week one.", "status": "To test"}], "kpis": [{"category": "One-liner", "measure": "Same line on site, profiles, GitHub, bylines", "target": "One line, used everywhere, by end of December"}, {"category": "AI answers", "measure": "Share of 20 buyer prompts that name Firedrill", "target": "Named in at least 5 of 20, from a zero baseline to confirm"}, {"category": "Earned media", "measure": "Coverage that names Firedrill, including Reload mentions redirected to it", "target": "Pitched every month, aiming for tier-one coverage; no guaranteed article count"}, {"category": "Founder voice", "measure": "Bylines, podcasts, talks for Newton and Kiran", "target": "2 bylines, 4 podcasts, 2 talks"}, {"category": "Proof", "measure": "Named customer stories and published data", "target": "2 case studies and 1 data report"}], "signals": [{"date": "2026-11-18", "when": "Nov 18, 2026", "outlet": "GitHub", "kind": "Product release", "note": "Skills and native plugins v3.0.1 for coding agents.", "url": "https://github.com/firedrill-tools/firedrill-skills/releases/tag/v3.0.1"}, {"date": "2026-11-01", "when": "Nov 2026", "outlet": "Personal Agents Hackathon, AWS Builders Loft", "kind": "Event", "note": "Co-host; Newton judged, Kiran spoke. 130+ developers and 42 agents used Firedrill, per Firedrill's LinkedIn.", "url": "https://luma.com/personalagenthack"}, {"date": "2026-10-20", "when": "Oct 20, 2026", "outlet": "agentfirst.directory", "kind": "Directory listing", "note": "Listing submitted under agent testing and QA.", "url": "https://github.com/bradvin/agentfirst.directory/pull/117"}, {"date": "2026-01-01", "when": "2026", "outlet": "reload.work", "kind": "Rebrand", "note": "Reload renamed to Firedrill. The old site still redirects with a notice.", "url": "https://reload.work/"}]};
   const draws = {};
   const dash = {
-    colors: ['#ffffff'],
+    colors: ['#111114'],
     data: (k) => ({ status: 'ok', data: DATA[k] }),
     draw: (k, fn) => { draws[k] = fn; },
   };
@@ -523,6 +544,29 @@
   run();
   let t; const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => ['radar', 'dots'].forEach((k) => document.querySelectorAll(`[data-draw="${k}"]`).forEach((el) => draws[k](el))), 150); });
   document.querySelectorAll('[data-draw="radar"],[data-draw="dots"]').forEach((el) => ro.observe(el));
+}
+</script>
+
+<script>
+{
+  // To log emails, set FORM_URL to a Google Form's formResponse URL and ENTRY to its email field id.
+  const FORM_URL = '', ENTRY = '';
+  const KEY = 'armada-firedrill-email';
+  const open = () => { document.body.classList.remove('locked'); document.getElementById('gate').remove(); window.dispatchEvent(new Event('resize')); };
+  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved) open();
+  else {
+    const f = document.getElementById('gateForm'), inp = document.getElementById('gateEmail'), err = document.getElementById('gateErr');
+    inp.focus();
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = inp.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { err.textContent = 'Please enter a valid email address.'; inp.focus(); return; }
+      try { localStorage.setItem(KEY, v); } catch (x) {}
+      if (FORM_URL && ENTRY) { const b = new FormData(); b.append(ENTRY, v); fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: b }).catch(() => {}); }
+      open();
+    });
+  }
 }
 </script>
 </body>
