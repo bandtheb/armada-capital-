@@ -16,85 +16,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Karla:wght@300;400;500&display=swap" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f8f6ef;color:#162c29;font:18px/1.48 Karla,Arial,sans-serif}
-header,section,footer{padding:clamp(46px,7vw,108px) 7vw;border-bottom:1px solid #17362b40}
-header,nav,footer,.actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-header,footer{justify-content:space-between;padding-block:23px}
-a{color:inherit;text-underline-offset:5px}
-header a{text-decoration:none}
-nav a:hover{text-decoration:underline}
-.logo{font:500 30px Cormorant,Georgia,serif;letter-spacing:.09em}
-.grid{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:6vw}
-img{display:block;width:100%;max-height:570px;object-fit:contain}
-small{display:block;font:500 13px Karla,sans-serif;text-transform:uppercase;letter-spacing:.13em;margin-bottom:20px}
-h1,h2,h3{font:500 clamp(43px,6.2vw,104px)/.99 Cormorant,Georgia,serif;letter-spacing:-.045em;margin:0 0 24px;max-width:19ch}
-h2{font-size:clamp(39px,5vw,78px)}
-h3{font-size:36px}
-p{max-width:59ch}
-.btn,button{background:#163630;color:white;border:0;border-radius:32px;padding:14px 23px;display:inline-block;text-decoration:none;font:500 16px Karla,sans-serif;cursor:pointer}
-.actions{margin-top:30px;font-size:16px}
-.dark{background:#153731;color:#faf7ed}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:36px;margin-top:40px}
-article{border-top:1px solid;padding-top:22px}
-label{display:block;margin-bottom:14px}
-input,select,textarea{display:block;width:100%;padding:12px;font:inherit;border:1px solid #677670;background:white;color:#163630}
-form{min-width:0}
-@media(max-width:800px){.grid,.cards{grid-template-columns:1fr}nav{font-size:15px;gap:14px}img{max-height:370px}header{gap:12px}.actions{gap:16px}}
-</style></head>
-<body>
-<header><a class="logo" href="./">ARMADA</a>
-<nav><a href="#services">Advisory</a><a href="#guide">Field guide</a><a href="#work">Work</a><a href="#about">Ilona</a><a href="investments.html">Investments ↗</a><a href="#contact">Get in touch</a></nav></header>
-<main>
-<section class="grid">
-<div><small>Media advisory for founders &amp; emerging fund managers</small>
-<h1>Make your best work <em>impossible to miss.</em></h1>
-<p>I’m Ilona Limonta-Volkova, an operator, investor and former Forbes contributor. I help founders turn customer wins into stories that reach their next buyer and the investors they want to meet.</p>
-<div class="actions"><a class="btn" href="#contact">Work with me</a><a href="#contact" data-service="assessment">Request a free visibility assessment ↗</a></div></div>
-<img src="images/ilona-card.png" alt="Ilona Limonta-Volkova, founder of Armada Ventures">
-</section>
-<section class="grid dark" id="about">
-<div><small>01 / The investor’s perspective</small><h2>What happens the day after you get into <em>Forbes?</em></h2></div>
-<div><p>Which conversation could you reopen? What question would the article answer for the person on the other side of the table?</p>
-<p>I worked in finance at Netflix and led fintech partnerships at Vanguard. At the $7 billion Conrad N. Hilton Foundation, I evaluated fund managers. As a venture investor, I’ve sat across from founders. As a writer and podcast host, I’ve decided which stories to pursue.</p>
-<p>When you work with me, we start with the question your next investor or buyer keeps asking. Then we find the customer, data or deal that can answer it.</p></div>
-</section>
-<section id="services"><small>02 / Advisory</small><h2>What do you need to prove?</h2>
-<div class="cards">
-<article><h3>“Our customers see the value. Investors still don’t.”</h3><p>We interview a customer, document what changed and pitch that story to reporters covering your market. You get a concrete example to bring into your next sales or fundraising conversation.</p></article>
-<article><h3>“Every fund in our space has the same thesis.”</h3><p>We revisit deals you pursued and passed on to show how you make decisions. We turn that judgment into LP materials, bylines and podcast pitches.</p></article>
-<article><h3>“We’re established at home. We’re new to the US.”</h3><p>We identify which results translate to American buyers, sharpen your US positioning and introduce your expertise to industry reporters and newsletter editors.</p></article>
-<article><h3>“Our last big story was our funding announcement.”</h3><p>We build a press plan around your next milestone. Between announcements, I pitch timely commentary, original data and interviews that give journalists a reason to call you back.</p></article>
-</div></section>
-<section id="guide" class="dark">
-<small>Founder field guide / 01</small>
-<h2>One customer win. Three different pitches.</h2>
-<p>How should a founder explain traction to buyers, investors and journalists? Start with one verified result. Change the emphasis to match the decision each person needs to make.</p>
-<p>Imagine a software company whose first three bank customers cut monthly reconciliation from five days to two. Here’s how I’d use that result.</p>
-<article><h3>To a buyer</h3><p>“Three banks cut reconciliation time by three days. Could we walk through your last close and see where your team lost the most time?”</p></article>
-<article><h3>To an investor</h3><p>“All three banks saw the same improvement. Our next test is whether we can onboard the fourth without a founder running implementation.”</p></article>
-<article><h3>To a reporter</h3><p>“Why does it still take a bank five days to reconcile its books? We can show you which steps took three banks the longest and what changed.”</p></article>
-<p>Try it with your last customer call. Write down the old process, the measurable change and who can verify it. Get permission before naming the customer or sharing their data.</p>
-<a href="#contact">Work through your messaging with me ↗</a>
-</section>
-<section id="work"><small>03 / Selected work</small><h2>Finding the story inside the business.</h2>
-<div class="cards"><article><small>Esusu / Editorial work</small><h3>What if paying rent built credit?</h3><p>In 2019, I helped tell Esusu’s story through a question millions of renters could relate to. It gave readers a way into a technical conversation about credit reporting.</p></article>
-<article><small>Kyndly / Media advisory &amp; portfolio company</small><h3>Where do people get stuck choosing health coverage?</h3><p>I pitched the Kentucky founder’s firsthand perspective on navigating health insurance and secured an interview with a Financial Times journalist.</p></article></div>
-<div class="actions"><a href="https://www.forbes.com/sites/ilonalimonta-volkova/">Read my Forbes work ↗</a><a href="https://www.louisvillepublicmedia.org/podcast/money-memories">Listen to Money Memories ↗</a></div></section>
-<section class="grid" id="contact"><div><small>04 / Work with Ilona</small><h2>Who needs to know you six months from now?</h2>
-<p>Request a free assessment of where your public profile falls short, ask about a paid 30-minute PR office hours session, or discuss ongoing media advisory.</p>
-<p>Include your website and next milestone. I’ll follow up by email.</p>
-<a href="mailto:ilona@armada-ventures.com">ilona@armada-ventures.com</a></div>
-<form action="https://formsubmit.co/ilona@armada-ventures.com" method="post">
-<label>I'm interested in<select name="service" id="service"><option>Ongoing media advisory</option><option id="assessment">Free visibility assessment</option><option>Paid PR office hours</option></select></label>
-<label>Name<input name="name" autocomplete="name" required></label>
-<label>Work email<input type="email" name="email" autocomplete="email" required></label>
-<label>Company or fund website<input name="website"></label>
-<label>What’s your next milestone?<textarea rows="3" name="comments" required></textarea></label>
-<button>Send inquiry ↗</button></form></section></main>
-<footer class="dark"><span>© Armada Ventures</span><a href="https://bearandthebull.beehiiv.com/">Subscribe to Bear and the Bull ↗</a><a href="investments.html">Investment thesis &amp; pitch application ↗</a></footer>
-<script>
-document.querySelector('[data-service]').onclick = () => document.getElementById('assessment').selected = true;
-document.querySelector('.actions .btn').onclick = () => document.getElementById('service').selectedIndex = 0;
-</script></body></html>
+    <script type="module" crossorigin src="./assets/index-kXy3ndpg.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BL3QhJ1q.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
