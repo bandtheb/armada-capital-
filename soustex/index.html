@@ -50,6 +50,17 @@ section { margin-top: 22pt; }
 .two { display:grid; grid-template-columns: 330px 1fr; gap: 22pt; align-items:center; }
 .pip { display:inline-block; width:7pt; height:7pt; border-radius:50%; border:0.75pt solid var(--acc); margin-right:2.5pt; vertical-align: 0; }
 .pip.on { background: var(--acc); }
+.tiers { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12pt; margin-top: 14pt; align-items: stretch; }
+.tier { border-top: 0.75pt solid var(--ink); padding: 12pt 4pt 4pt 0; display:flex; flex-direction:column; }
+.tier.rec { border-top: 2pt solid var(--acc2); background: var(--tint); padding: 12pt 12pt 12pt; margin-top: -1pt; }
+.tier .k { font-size: 8pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--acc); font-weight: 600; }
+.tier .k .tag { margin-left: 4pt; vertical-align: 0; }
+.tier h3 { font-size: 14pt; margin: 6pt 0 2pt; }
+.tier .pr { font-size: 24pt; font-weight: 500; color: var(--ink); line-height: 1.15; margin-bottom: 6pt; }
+.tier .pr.sm { font-size: 17pt; line-height: 1.6; }
+.tier p { font-size: 10.5pt; line-height: 1.4; }
+.tier ul { margin: 8pt 0 12pt 14pt; font-size: 10.3pt; line-height: 1.45; }
+.tier .btn { margin-top: auto; align-self: flex-start; }
 .foot { font-size: 9pt; color: var(--muted); line-height: 1.4; }
 
 .gap { background: var(--tint); padding: 16pt 18pt; border-left: 2pt solid var(--acc2); }
@@ -87,7 +98,7 @@ section { margin-top: 22pt; }
 .path p { font-size: 10.5pt; margin-top: 4pt; }
 
 @media screen { body { max-width: 7.2in; margin: 48px auto 80px; padding: 0 16px; } .pb { break-before: auto; margin-top: 30pt !important; } svg { max-width: 100%; height: auto; } }
-@media screen and (max-width: 640px) { .two, .stats, .lockgrid, .paths { grid-template-columns: 1fr; } .ladder { grid-template-columns: 1fr 1fr; } .rung:nth-child(3) { padding-left: 0; border-left: 0; } .stat + .stat { border-left: 0; padding-left: 0; } .title { font-size: 28pt; } }
+@media screen and (max-width: 640px) { .tiers { grid-template-columns: 1fr; } .two, .stats, .lockgrid, .paths { grid-template-columns: 1fr; } .ladder { grid-template-columns: 1fr 1fr; } .rung:nth-child(3) { padding-left: 0; border-left: 0; } .stat + .stat { border-left: 0; padding-left: 0; } .title { font-size: 28pt; } }
 </style>
 </head>
 <body>
@@ -123,6 +134,18 @@ section { margin-top: 22pt; }
 <p>SOUSTEX has a story few competitors can tell. But independent reviews already describe rivals such as Lofty in detail, while searches for SOUSTEX return little beyond its own site. One claim on the homepage may also invite more scrutiny than trust. The full assessment shows which claim, and how to fix it.</p>
 </section>
 
+<section class="keep offers">
+<h2>Ready to turn visibility into opportunity?</h2>
+<p class="muted" style="font-size:12pt">Your complimentary scorecard identifies where your brand may be falling short. Here's how we can close those gaps.</p>
+<div class="tiers">
+ <div class="tier"><p class="k">01 · DIY</p><h3>Full Brand Visibility Assessment</h3><div class="pr">$295</div><p>Get the complete diagnosis and a roadmap to strengthen your brand's positioning, credibility and visibility among customers and investors.</p><ul><li>Complete visibility analysis</li><li>Competitive positioning insights</li><li>Prioritized, actionable recommendations</li></ul><a class="btn" href="https://buy.stripe.com/28E3cw6Py5vMeML4Suds400">Unlock My Full Assessment</a></div>
+ <div class="tier rec"><p class="k">02 · Expert guidance <span class="tag">Recommended</span></p><h3>Live Strategy Session</h3><div class="pr">$495</div><p>Get a former investor's and journalist's perspective on what is holding your brand back and what to do about it.</p><ul><li>Full brand visibility assessment</li><li>60-minute private strategy session</li><li>Session recording and customized action plan</li></ul><a class="btn" href="https://calendly.com/ilonalv/founder-office-hours">Book My Strategy Session</a></div>
+ <div class="tier"><p class="k">03 · Strategic partnership</p><h3>Strategic Visibility Advisory</h3><div class="pr sm">Custom engagement</div><p>Work directly with Armada to build the credibility, narrative and visibility that attract the right investors, customers and strategic partners.</p><ul><li>Strategic positioning and messaging</li><li>Targeted media and thought leadership</li><li>Ongoing execution aligned with business milestones</li></ul><a class="btn" href="https://tally.so/r/VplKbl">Inquire About Advisory</a></div>
+</div>
+<p class="foot" style="margin-top:10pt">Already bought the $295 assessment? Upgrade within 14 days and it's credited in full toward the Live Strategy Session or advisory.</p>
+</section>
+
+
 <section class="pb keep" style="margin-top:0">
 <h2>Your complete visibility assessment</h2>
 <p class="muted" style="font-size:10.5pt">Prepared in full when you unlock the assessment.</p>
@@ -136,23 +159,13 @@ section { margin-top: 22pt; }
 </div>
 </section>
 
-<section class="keep">
-<h2>From diagnosis to action</h2>
-<div class="ladder">
- <div class="rung here"><p class="k">Discover · you are here</p><div class="pr">Free</div><h3>Brand Visibility Scorecard</h3><p>Where market perception falls short of what you're building.</p></div>
- <div class="rung"><p class="k">Understand</p><div class="pr">$295</div><h3>Comprehensive Brand Visibility Assessment</h3><p>Why you're overlooked, how you compare with competitors and which gaps to close first.</p><a class="btn" href="https://buy.stripe.com/28E3cw6Py5vMeML4Suds400">Unlock for $295</a></div>
- <div class="rung"><p class="k">Strategize</p><div class="pr">$495</div><h3>Live Investor Readiness &amp; Visibility Audit</h3><p>Work directly with a former institutional allocator, VC investor and financial journalist.</p><a class="btn" href="https://calendly.com/ilonalv/founder-office-hours">Book for $495</a></div>
- <div class="rung"><p class="k">Execute</p><div class="pr">Custom</div><h3>Strategic Visibility Advisory</h3><p>Build the authority to attract the right customers, investors and partners.</p><a class="btn" href="https://tally.so/r/VplKbl">Apply for advisory</a></div>
-</div>
-<p class="foot" style="margin-top:8pt">The $295 assessment is credited in full toward the $495 live audit or a Strategic Visibility Advisory engagement.</p>
-</section>
 
 <section class="keep close">
 <h2>Your business has evolved. Has the market's perception of it?</h2>
 <p class="lede">This complimentary scorecard shows where SOUSTEX's visibility falls short of its credibility. The full assessment reveals why the gaps exist, how competitors are capitalizing on them and what you can do to close them.</p>
 <div class="paths">
- <div class="path"><h3>Unlock my full assessment</h3><p>For teams who want the intelligence to execute internally.</p><a class="btn" href="https://buy.stripe.com/28E3cw6Py5vMeML4Suds400">Unlock my full assessment · $295</a></div>
- <div class="path"><h3>Work directly with Ilona</h3><p>For teams who want a strategic partner to accelerate results.</p><div class="btns"><a class="btn" href="https://calendly.com/ilonalv/founder-office-hours">Book a live audit · $495</a><a class="btn" href="https://tally.so/r/VplKbl">Apply for advisory</a></div></div>
+ <div class="path"><h3>Unlock my full assessment</h3><p>For teams who want the intelligence to execute internally.</p><a class="btn" href="https://buy.stripe.com/28E3cw6Py5vMeML4Suds400">Unlock My Full Assessment</a></div>
+ <div class="path"><h3>Work directly with Ilona</h3><p>For teams who want a strategic partner to accelerate results.</p><div class="btns"><a class="btn" href="https://calendly.com/ilonalv/founder-office-hours">Book My Strategy Session</a><a class="btn" href="https://tally.so/r/VplKbl">Inquire About Advisory</a></div></div>
 </div>
 </section>
 
